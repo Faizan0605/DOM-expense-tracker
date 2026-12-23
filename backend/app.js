@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const sequelize = require('./util/database');
 const expenseRoutes = require('./routes/expenseRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -10,9 +11,10 @@ app.use(express.json());
 
 // Routes
 app.get('/', (req, res) => {
-    res.send("asfsdfsd")
+    res.send("wlcm")
 })
 app.use('/expenses', expenseRoutes);
+app.use('/auth', authRoutes);
 
 // Sync database and start server
 sequelize.sync({ force: false })
