@@ -3,7 +3,7 @@ const authController = require('../controllers/authController');
 
 const router = express.Router();
 
-router.post("/sign-up", authController.signup);
-router.post("/sign-in", authController.signin);
+router.post("/signup", authController.signup);
+router.post("/signin", authController.signin);
 
 module.exports = router;

@@ -14,7 +14,7 @@ app.get('/', (req, res) => {
     res.send("wlcm")
 })
 app.use('/expenses', expenseRoutes);
-app.use('/auth', authRoutes);
+app.use('/user', authRoutes);
 
 // Sync database and start server
 sequelize.sync({ force: false })

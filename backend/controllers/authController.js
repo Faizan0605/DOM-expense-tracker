@@ -69,7 +69,8 @@ exports.signin = async (req, res)=>{
         
         res.status(201).json({
             success: true,
-            message: 'User login sucessful'
+            message: 'User login sucessful',
+            user: existingUser
         });
     }catch(err){
         res.status(500).send({ success: false, error: err.message })
