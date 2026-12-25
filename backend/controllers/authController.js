@@ -36,3 +36,38 @@ exports.signup = async (req, res)=>{
         res.status(500).send({ success: false, error: err.message })
     }
 }
+
+exports.signin = async (req, res)=>{
+    try{
+        const {name, email, password} = req.body;
+
+         // Check if user already exists
+        const existingUser = await User.findOne({
+            where: { email }
+        });
+
+        if (!existingUser) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        if (existingUser) {
+            //password matching
+            if(existingUser.password != password){
+                 return res.status(401).json({
+                    success: false,
+                    message: 'User not authorized'
+                });
+            }
+            
+        }
+        res.status(201).json({
+            success: true,
+            message: 'User login sucessful'
+        });
+    }catch(err){
+        res.status(500).send({ success: false, error: err.message })
+    }
+}
