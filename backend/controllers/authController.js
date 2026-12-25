@@ -1,5 +1,6 @@
 const User = require("../models/User");
-
+const bcrypt = require('bcrypt');
+const saltRounds = 99;
 
 exports.signup = async (req, res)=>{
     try{
@@ -17,11 +18,14 @@ exports.signup = async (req, res)=>{
             });
         }
 
+        //encrypt
+        const hash = await bcrypt.hash(password, saltRounds);
+
         // Create new user
         const newUser = await User.create({
             name,
             email,
-            password
+            password: hash
         });
 
         res.status(201).json({
@@ -39,7 +43,7 @@ exports.signup = async (req, res)=>{
 
 exports.signin = async (req, res)=>{
     try{
-        const {name, email, password} = req.body;
+        const { email, password} = req.body;
 
          // Check if user already exists
         const existingUser = await User.findOne({
@@ -53,16 +57,16 @@ exports.signin = async (req, res)=>{
             });
         }
 
-        if (existingUser) {
-            //password matching
-            if(existingUser.password != password){
-                 return res.status(401).json({
-                    success: false,
-                    message: 'User not authorized'
-                });
-            }
+        
+        const isMatch = await bcrypt.compare(password, existingUser.password);
             
-        }
+        if(!isMatch){
+             return res.status(401).json({
+                success: false,
+                message: 'User not authorized'
+            });
+        }            
+        
         res.status(201).json({
             success: true,
             message: 'User login sucessful'
