@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,15 +10,70 @@
 </head>
 
 <body>
+
     <div class="parent">
 
-        
+        <!-- NEW: Premium Membership Section -->
+        <section id="premiumSection">
+
+            <h2>Upgrade to Premium</h2>
+
+            <!-- NEW: Premium status -->
+            <p id="premiumStatus">Current Plan: Free</p>
+
+            <div class="premium-plans">
+
+                <!-- Monthly Plan -->
+                <div class="plan">
+                    <h3>Monthly Premium</h3>
+                    <h2>₹49</h2>
+                    <p>Valid for 1 month</p>
+                    <p>Unlimited Expenses</p>
+
+                    <!-- NEW: Monthly upgrade button -->
+                    <button type="button" id="monthlyPlanBtn">
+                        Choose Monthly
+                    </button>
+                </div>
+
+                <!-- Yearly Plan -->
+                <div class="plan">
+                    <h3>Yearly Premium</h3>
+                    <h2>₹199</h2>
+                    <p>Valid for 1 year</p>
+                    <p>Unlimited Expenses</p>
+
+                    <!-- NEW: Yearly upgrade button -->
+                    <button type="button" id="yearlyPlanBtn">
+                        Choose Yearly
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- EXISTING: Expense Tracker -->
         <form id="expenseForm">
+
             <label for="expenseAmount">Choose expenseamount:</label>
-            <input type="number" id="expenseAmount" name="expenseAmount" min="0.01" step="0.01" required>
+            <input
+                type="number"
+                id="expenseAmount"
+                name="expenseAmount"
+                min="0.01"
+                step="0.01"
+                required
+            >
 
             <label for="description">Choose description:</label>
-            <input type="text" id="description" name="description" required>
+            <input
+                type="text"
+                id="description"
+                name="description"
+                required
+            >
 
             <label for="category">Choose a category:</label>
             <select id="category" name="category">
@@ -28,14 +84,21 @@
             </select>
 
             <button type="submit">Add Expense</button>
+
         </form>
 
-        <!-- Expense List Section -->
+
+        <!-- EXISTING: Expense List Section -->
         <ul id="expenseList">
-            
+
         </ul>
+
     </div>
-    <script src="index.js"></script>
+
+    <!-- EXISTING JavaScript -->
+     <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script src="index.js"></script>
+
 </body>
 
 </html>
