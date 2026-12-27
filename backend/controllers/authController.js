@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const bcrypt = require('bcrypt');
-const saltRounds = 99;
+const saltRounds = 10;
+const jwt = require('jsonwebtoken');
 
 exports.signup = async (req, res)=>{
     try{
@@ -41,11 +42,11 @@ exports.signup = async (req, res)=>{
     }
 }
 
-exports.signin = async (req, res)=>{
-    try{
-        const { email, password} = req.body;
 
-         // Check if user already exists
+exports.signin = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
         const existingUser = await User.findOne({
             where: { email }
         });
@@ -57,22 +58,39 @@ exports.signin = async (req, res)=>{
             });
         }
 
-        
-        const isMatch = await bcrypt.compare(password, existingUser.password);
-            
-        if(!isMatch){
-             return res.status(401).json({
+        const isMatch = await bcrypt.compare(
+            password,
+            existingUser.password
+        );
+
+        if (!isMatch) {
+            return res.status(401).json({
                 success: false,
                 message: 'User not authorized'
             });
-        }            
-        
-        res.status(201).json({
+        }
+
+        const token = jwt.sign(
+            { id: existingUser.id },
+            process.env.JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+
+        return res.status(200).json({
             success: true,
-            message: 'User login sucessful',
-            user: existingUser
+            message: 'User login successful',
+            token,
+            user: {
+                id: existingUser.id,
+                name: existingUser.name,
+                email: existingUser.email
+            }
         });
-    }catch(err){
-        res.status(500).send({ success: false, error: err.message })
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err.message
+        });
     }
-}
+};

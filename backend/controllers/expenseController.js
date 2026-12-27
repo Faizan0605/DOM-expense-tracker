@@ -1,12 +1,22 @@
 const Expense = require('../models/Expense');
+const User = require('../models/User');
 
 exports.addExpense = async (req, res) => {
     try {
+        
         const { expenseAmount, description, category } = req.body;
-        const newExpense = await Expense.create({
+        const userId = req.user.id;
+        const user = await User.findByPk(userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+        const newExpense = await user.createExpense({
             expenseAmount,
             description,
-            category
+            category,
         });
         res.status(201).json({ success: true, expense: newExpense });
     } catch (err) {
@@ -16,7 +26,17 @@ exports.addExpense = async (req, res) => {
 
 exports.getExpenses = async (req, res) => {
     try {
-        const expenses = await Expense.findAll();
+        const userId = req.user.id;
+        const user = await User.findByPk(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        const expenses = await user.getExpenses();
         res.status(200).json({ success: true, expenses });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
@@ -25,15 +45,29 @@ exports.getExpenses = async (req, res) => {
 
 exports.updateExpense = async (req, res) => {
     try {
+        const expenseId = req.params.id;
+        const userId = req.user.id;
+        
         const { expenseAmount, description, category } = req.body;
-        const expense = await Expense.findByPk(req.params.id);
 
-        if (!expense) {
-            return res.status(404).json({ success: false, error: 'Expense not found' });
+
+        const [updatedRows] = await Expense.update({ expenseAmount, description, category },{
+            where: {
+                id: expenseId,
+                userId: userId
+            }
+        });
+
+        if (updatedRows === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Expense not found'
+            });
         }
-
-        await expense.update({ expenseAmount, description, category });
-        res.status(200).json({ success: true, expense });
+        return res.status(200).json({
+            success: true,
+            message: 'Expense updated successfully'
+        });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
@@ -41,14 +75,29 @@ exports.updateExpense = async (req, res) => {
 
 exports.deleteExpense = async (req, res) => {
     try {
-        const expense = await Expense.findByPk(req.params.id);
+        const expenseId = req.params.id;
+        const userId = req.user.id;
 
-        if (!expense) {
-            return res.status(404).json({ success: false, error: 'Expense not found' });
+        
+
+        const deletedRows = await Expense.destroy({
+            where: {
+                id: expenseId,
+                userId: userId
+            }
+        });
+        if (deletedRows === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Expense not found'
+            });
         }
 
-        await expense.destroy();
-        res.status(200).json({ success: true, message: 'Expense deleted successfully' });
+        return res.status(200).json({
+            success: true,
+            message: 'Expense deleted successfully'
+        });
+        
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }
